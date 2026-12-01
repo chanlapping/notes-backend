@@ -19,7 +19,16 @@ let notes = [
   },
 ];
 
+const requestLogger = (req, res, next) => {
+  console.log("Method:", req.method);
+  console.log("Path  :", req.path);
+  console.log("Body  :", req.body);
+  console.log("---");
+  next();
+};
+
 app.use(express.json());
+app.use(requestLogger);
 
 app.get("/", (req, res) => {
   res.send("<h1>hello world</h1>");
@@ -62,6 +71,12 @@ app.post("/api/notes", (req, res) => {
   notes = [...notes, note];
   res.json(note);
 });
+
+const unknownEndpoint = (req, res) => {
+  res.status(404).json({ error: "unknown endpoint" });
+};
+
+app.use(unknownEndpoint);
 
 const PORT = 3001;
 app.listen(PORT, () => {
